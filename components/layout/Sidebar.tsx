@@ -20,6 +20,7 @@ import {
   Settings,
   ShieldAlert,
   X,
+  Calculator,
 } from 'lucide-react';
 
 export type NavTabType =
@@ -29,6 +30,7 @@ export type NavTabType =
   | 'pos'
   | 'products'
   | 'stock'
+  | 'valuation'
   | 'sales'
   | 'profits'
   | 'staff'
@@ -105,6 +107,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       icon: <Layers className="w-4 h-4" />,
       roles: ['OWNER'],
       badge: lowStockCount > 0 ? lowStockCount : undefined,
+    },
+    {
+      id: 'valuation',
+      label: 'Valeur & Bénéfice Stock',
+      icon: <Calculator className="w-4 h-4 text-blue-400" />,
+      roles: ['OWNER'],
     },
     {
       id: 'sales',

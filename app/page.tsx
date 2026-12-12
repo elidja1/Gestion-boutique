@@ -16,6 +16,7 @@ import { PosScreen } from '@/components/pos/PosScreen';
 import { StoreList } from '@/components/stores/StoreList';
 import { ProductCatalog } from '@/components/inventory/ProductCatalog';
 import { StockMatrix } from '@/components/inventory/StockMatrix';
+import { StockValuationView } from '@/components/inventory/StockValuationView';
 import { SalesHistoryView } from '@/components/pos/SalesHistoryView';
 import { ProfitAnalyticsView } from '@/components/finance/ProfitAnalyticsView';
 import { StaffList } from '@/components/staff/StaffList';
@@ -203,6 +204,9 @@ export default function Home() {
 
       case 'stock':
         return <StockMatrix onNavigateTab={setActiveTab} />;
+
+      case 'valuation':
+        return <StockValuationView />;
 
       case 'sales':
         return <SalesHistoryView />;
