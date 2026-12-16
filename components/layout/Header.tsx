@@ -88,7 +88,15 @@ export const Header: React.FC<HeaderProps> = ({
     setTimeout(() => setNotifFeedback(null), 3500);
   };
 
-  const unreadNotifs = state.notifications.filter((n) => !n.is_read);
+  const visibleNotifications =
+    state.currentRole === 'SELLER'
+      ? state.notifications.filter((n) => {
+          const t = (n.type as string) || '';
+          return t === 'SYSTEM_PUSH' || t === 'SYSTEM_PUSH:SELLER';
+        })
+      : state.notifications;
+
+  const unreadNotifs = visibleNotifications.filter((n) => !n.is_read);
 
   const roleLabels: Record<UserRoleType, { label: string; icon: React.ReactNode; color: string }> = {
     SUPERADMIN: {
@@ -368,9 +376,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <Bell className="w-3.5 h-3.5 text-blue-600" />
                     <h4 className="text-xs font-bold text-slate-800">Notifications</h4>
                     <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-full">
-                      {state.currentRole === 'SELLER'
-                        ? state.notifications.filter((n) => (n.type as string)?.startsWith('SYSTEM_PUSH')).length
-                        : state.notifications.length}
+                      {visibleNotifications.length}
                     </span>
                   </div>
                   {state.notifications.length > 0 && state.currentRole !== 'SELLER' && (
@@ -431,13 +437,6 @@ export const Header: React.FC<HeaderProps> = ({
 
                 <div className="max-h-56 overflow-y-auto divide-y divide-slate-100">
                 {(() => {
-                  const visibleNotifications =
-                    state.currentRole === 'SELLER'
-                      ? state.notifications.filter((n) =>
-                          (n.type as string)?.startsWith('SYSTEM_PUSH')
-                        )
-                      : state.notifications;
-
                   if (visibleNotifications.length === 0) {
                     return (
                       <div className="p-6 text-center text-xs text-slate-400">
