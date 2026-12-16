@@ -242,6 +242,98 @@ export function generateSalesReportPdf(options: SalesPdfOptions): void {
     y += lines.length * 4.5 + 4;
   }
 
+  // Group sales by store
+  const storeGroupsMap: Record<
+    string,
+    { storeName: string; sales: Sale[]; totalRevenue: number; totalItems: number }
+  > = {};
+  sales.forEach((s) => {
+    const key = s.store_id || s.store_name || 'default';
+    if (!storeGroupsMap[key]) {
+      storeGroupsMap[key] = {
+        storeName: s.store_name || 'Boutique',
+        sales: [],
+        totalRevenue: 0,
+        totalItems: 0,
+      };
+    }
+    storeGroupsMap[key].sales.push(s);
+    storeGroupsMap[key].totalRevenue += Number(s.total_amount || 0);
+    storeGroupsMap[key].totalItems += s.items.reduce((a, i) => a + Number(i.quantity || 0), 0);
+  });
+  const storeGroups = Object.values(storeGroupsMap);
+  const showStoreGrouping = storeGroups.length > 1 || storeName.startsWith('Toutes');
+
+  // Per-store summary table when multiple stores or ALL selected
+  if (showStoreGrouping && storeGroups.length > 0) {
+    if (y > pageHeight - 40) {
+      doc.addPage();
+      y = 16;
+    }
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.setTextColor(15, 23, 42);
+    doc.text('Résumé des Ventes par Boutique', margin, y);
+    y += 4;
+
+    const sCols = [
+      { header: 'Boutique', width: contentWidth * 0.48 },
+      { header: 'Ventes', width: contentWidth * 0.14, align: 'right' as const },
+      { header: 'Articles / Kg', width: contentWidth * 0.16, align: 'right' as const },
+      { header: 'Chiffre d’Affaires', width: contentWidth * 0.22, align: 'right' as const },
+    ];
+
+    doc.setFillColor(241, 245, 249);
+    doc.rect(margin, y, contentWidth, 7, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(51, 65, 85);
+    let sx = margin + 2;
+    sCols.forEach((c) => {
+      if (c.align === 'right') {
+        doc.text(c.header, sx + c.width - 4, y + 4.8, { align: 'right' });
+      } else {
+        doc.text(c.header, sx, y + 4.8);
+      }
+      sx += c.width;
+    });
+    y += 7.5;
+
+    storeGroups.forEach((grp, idx) => {
+      if (y > pageHeight - 24) {
+        doc.addPage();
+        y = 16;
+      }
+      if (idx % 2 === 1) {
+        doc.setFillColor(248, 250, 252);
+        doc.rect(margin, y - 0.5, contentWidth, 6.5, 'F');
+      }
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(15, 23, 42);
+
+      let gx = margin + 2;
+      doc.text(truncateText(doc, grp.storeName, sCols[0].width - 4), gx, y + 4.2);
+      gx += sCols[0].width;
+      doc.setFont('helvetica', 'normal');
+      doc.text(String(grp.sales.length), gx + sCols[1].width - 4, y + 4.2, { align: 'right' });
+      gx += sCols[1].width;
+      doc.text(
+        pdfNumber(Math.round(grp.totalItems * 100) / 100),
+        gx + sCols[2].width - 4,
+        y + 4.2,
+        { align: 'right' }
+      );
+      gx += sCols[2].width;
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(5, 150, 105);
+      doc.text(pdfCurrency(grp.totalRevenue), gx + sCols[3].width - 4, y + 4.2, { align: 'right' });
+      y += 6.5;
+    });
+
+    y += 5;
+  }
+
   // Sales table
   type Col = { header: string; width: number; align?: 'left' | 'right' };
   const cols: Col[] = [
@@ -278,56 +370,86 @@ export function generateSalesReportPdf(options: SalesPdfOptions): void {
   doc.setFontSize(9.5);
   doc.setTextColor(15, 23, 42);
   doc.text(`Détail des transactions (${sales.length})`, margin, y);
-  y += 3.5;
-
-  y = drawTableHeader(y);
+  y += 4;
 
   if (sales.length === 0) {
+    y = drawTableHeader(y);
     doc.setFont('helvetica', 'italic');
     doc.setFontSize(9);
     doc.setTextColor(100, 116, 139);
     doc.text('Aucune vente enregistrée pour cette période.', margin, y + 7);
     y += 12;
   } else {
-    sales.forEach((sale, idx) => {
-      if (y > pageHeight - 24) {
+    const groupsToRender = showStoreGrouping
+      ? storeGroups
+      : [{ storeName, sales, totalRevenue, totalItems }];
+
+    groupsToRender.forEach((grp) => {
+      if (y > pageHeight - 32) {
         doc.addPage();
         y = 16;
-        y = drawTableHeader(y);
       }
 
-      if (idx % 2 === 1) {
-        doc.setFillColor(248, 250, 252);
-        doc.rect(margin, y - 0.5, contentWidth, 6.5, 'F');
+      if (showStoreGrouping) {
+        doc.setFillColor(219, 234, 254); // blue-100
+        doc.rect(margin, y, contentWidth, 7.5, 'F');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+        doc.setTextColor(30, 58, 138); // blue-900
+        doc.text(truncateText(doc, grp.storeName, contentWidth * 0.55), margin + 3, y + 5);
+        doc.text(
+          `${grp.sales.length} vente(s)  •  Total : ${pdfCurrency(grp.totalRevenue)}`,
+          pageWidth - margin - 3,
+          y + 5,
+          { align: 'right' }
+        );
+        y += 8.5;
       }
 
-      doc.setFont('helvetica', 'normal');
-      doc.setFontSize(8);
-      doc.setTextColor(15, 23, 42);
+      y = drawTableHeader(y);
 
-      const values: string[] = [
-        sale.invoice_number,
-        pdfText(formatDate(sale.created_at)),
-      ];
-      if (includeCustomerColumn) values.push(sale.customer_name || 'Comptoir');
-      if (includeSellerColumn) values.push(sale.seller_name || '-');
-      values.push(sale.payment_method || 'CASH');
-      values.push(pdfCurrency(sale.total_amount));
-
-      let x = margin + 2;
-      cols.forEach((col, cIdx) => {
-        const val = truncateText(doc, values[cIdx], col.width - 4);
-        if (col.align === 'right') {
-          doc.setFont('helvetica', 'bold');
-          doc.text(val, x + col.width - 4, y + 4.2, { align: 'right' });
-          doc.setFont('helvetica', 'normal');
-        } else {
-          doc.text(val, x, y + 4.2);
+      grp.sales.forEach((sale, idx) => {
+        if (y > pageHeight - 24) {
+          doc.addPage();
+          y = 16;
+          y = drawTableHeader(y);
         }
-        x += col.width;
+
+        if (idx % 2 === 1) {
+          doc.setFillColor(248, 250, 252);
+          doc.rect(margin, y - 0.5, contentWidth, 6.5, 'F');
+        }
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(15, 23, 42);
+
+        const values: string[] = [
+          sale.invoice_number,
+          pdfText(formatDate(sale.created_at)),
+        ];
+        if (includeCustomerColumn) values.push(sale.customer_name || 'Comptoir');
+        if (includeSellerColumn) values.push(sale.seller_name || '-');
+        values.push(sale.payment_method || 'CASH');
+        values.push(pdfCurrency(sale.total_amount));
+
+        let x = margin + 2;
+        cols.forEach((col, cIdx) => {
+          const val = truncateText(doc, values[cIdx], col.width - 4);
+          if (col.align === 'right') {
+            doc.setFont('helvetica', 'bold');
+            doc.text(val, x + col.width - 4, y + 4.2, { align: 'right' });
+            doc.setFont('helvetica', 'normal');
+          } else {
+            doc.text(val, x, y + 4.2);
+          }
+          x += col.width;
+        });
+
+        y += 6.5;
       });
 
-      y += 6.5;
+      y += showStoreGrouping ? 5 : 2;
     });
   }
 

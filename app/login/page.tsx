@@ -89,9 +89,11 @@ export default function LoginPage() {
         {/* Brand Header */}
         <div className="p-8 pb-6 border-b border-slate-800/80 bg-linear-to-b from-slate-800/50 to-transparent">
           <div className="flex items-center gap-3.5 mb-2">
-            <div className="w-12 h-12 rounded-2xl bg-linear-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-blue-500/25">
-              VG
-            </div>
+            <img
+              src="/logo.jpg"
+              alt="Vertu De Gloire Market"
+              className="w-12 h-12 rounded-2xl object-cover bg-white p-0.5 shadow-lg shadow-blue-500/20 shrink-0"
+            />
             <div>
               <h1 className="text-xl font-black tracking-tight text-white flex items-center gap-2">
                 <span>Vertu De Gloire</span>

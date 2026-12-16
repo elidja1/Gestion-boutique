@@ -7,6 +7,7 @@ import { formatCurrency, normalizePriceTiers } from '@/lib/utils';
 import { ProductModal } from './ProductModal';
 import { QuickStockModal } from './QuickStockModal';
 import { CategoryManagementModal } from './CategoryManagementModal';
+import { Pagination } from '@/components/ui/Pagination';
 import {
   Package,
   Plus,
@@ -35,6 +36,8 @@ export const ProductCatalog: React.FC = () => {
   // Quick stock modal state
   const [quickStockProduct, setQuickStockProduct] = useState<Product | null>(null);
   const [isQuickStockOpen, setIsQuickStockOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   const canEdit =
     currentUser.role_code === 'SUPERADMIN' ||
@@ -52,6 +55,11 @@ export const ProductCatalog: React.FC = () => {
       p.barcode.includes(searchQuery);
     return matchCat && matchQuery;
   });
+
+  const paginatedProducts = filteredProducts.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
 
   const handleCreate = () => {
     setEditingProduct(null);
@@ -203,7 +211,7 @@ export const ProductCatalog: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filteredProducts.map((p) => {
+                paginatedProducts.map((p) => {
                   const currentStock =
                     state.activeStoreId === 'ALL'
                       ? p.total_stock ?? 0
@@ -390,6 +398,13 @@ export const ProductCatalog: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalItems={filteredProducts.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Product Edit / Create Modal */}

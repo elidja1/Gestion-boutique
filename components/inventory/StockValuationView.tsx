@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { useAppStore } from '@/lib/store';
 import { formatCurrency, formatNumber } from '@/lib/utils';
 import { PdfReportModal } from '@/components/reports/PdfReportModal';
+import { Pagination } from '@/components/ui/Pagination';
 import {
   Store as StoreIcon,
   TrendingUp,
@@ -48,6 +49,8 @@ export const StockValuationView: React.FC = () => {
   const [onlyInStock, setOnlyInStock] = useState(true);
   const [sortBy, setSortBy] = useState<SortField>('sellingValue');
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   // Compute valuation summary for every store
   const storeSummaries = useMemo(() => {
@@ -224,6 +227,11 @@ export const StockValuationView: React.FC = () => {
       sellingValue > 0 ? Math.round((potentialProfit / sellingValue) * 100) : 0;
     return { sellingValue, costValue, potentialProfit, marginPct };
   }, [productRows]);
+
+  const paginatedRows = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return productRows.slice(start, start + pageSize);
+  }, [productRows, currentPage, pageSize]);
 
   return (
     <div className="p-4 sm:p-6 space-y-6 max-w-7xl mx-auto">
@@ -503,7 +511,7 @@ export const StockValuationView: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                productRows.map((row) => (
+                paginatedRows.map((row) => (
                   <tr key={row.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="px-5 py-3.5">
                       <p className="font-bold text-slate-900">{row.name}</p>
@@ -572,6 +580,13 @@ export const StockValuationView: React.FC = () => {
             )}
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalItems={productRows.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       <PdfReportModal

@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+@theme {
+  --radius-3xl: 0.95rem;
+  --radius-2xl: 0.7rem;
+  --radius-xl: 0.5rem;
+  --radius-lg: 0.375rem;
+}
+
 @layer base {
   :root {
     --background: #f8fafc;

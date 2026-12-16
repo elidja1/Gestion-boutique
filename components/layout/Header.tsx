@@ -130,14 +130,14 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <header className="sticky top-0 z-30 h-12 flex items-center justify-between px-3 sm:px-4 bg-white/95 backdrop-blur-md border-b border-slate-200 gap-2">
       {/* Left: Global Store Selector */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 min-w-0">
         {state.currentRole === 'SELLER' ? (
-          <div className="flex items-center gap-2 px-3.5 py-2 bg-emerald-50 border border-emerald-200 rounded-xl text-xs font-bold text-emerald-900 shadow-xs">
-            <StoreIcon className="w-4 h-4 text-emerald-600" />
-            <span>
-              🏪 {state.stores.find((s) => s.id === currentUser.store_id)?.name || activeStore?.name || state.stores[0]?.name || 'Boutique Affectée'}
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-50 border border-emerald-200 rounded-lg text-xs font-bold text-emerald-900 whitespace-nowrap">
+            <StoreIcon className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+            <span className="truncate max-w-[130px] sm:max-w-[200px]">
+              {state.stores.find((s) => s.id === currentUser.store_id)?.name || activeStore?.name || state.stores[0]?.name || 'Boutique'}
             </span>
           </div>
         ) : state.currentRole !== 'SUPERADMIN' ? (
@@ -149,17 +149,17 @@ export const Header: React.FC<HeaderProps> = ({
                 setShowNotifMenu(false);
                 setShowUserMenu(false);
               }}
-              className="flex items-center gap-2 px-3.5 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 transition-all shadow-xs"
+              className="flex items-center gap-1.5 px-2.5 py-1 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg text-xs font-semibold text-slate-800 transition-all whitespace-nowrap"
             >
-              <StoreIcon className="w-4 h-4 text-blue-600" />
-              <span className="truncate max-w-[180px] sm:max-w-[240px]">
+              <StoreIcon className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+              <span className="truncate max-w-[115px] sm:max-w-[190px]">
                 {state.activeStoreId === 'ALL'
-                  ? '🏪 Vue Globale (Toutes)'
+                  ? 'Toutes les boutiques'
                   : activeStore
-                  ? `🏪 ${activeStore.name}`
-                  : 'Sélectionner une boutique'}
+                  ? activeStore.name
+                  : 'Boutique'}
               </span>
-              <ChevronDown className="w-4 h-4 text-slate-400 ml-1" />
+              <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
             </button>
 
             {showStoreMenu && (
@@ -207,9 +207,10 @@ export const Header: React.FC<HeaderProps> = ({
             )}
           </div>
         ) : (
-          <div className="flex items-center gap-2 px-3.5 py-2 bg-indigo-50 border border-indigo-200 rounded-xl text-xs font-black text-indigo-900">
-            <ShieldCheck className="w-4 h-4 text-indigo-600" />
-            <span>Mode Développeur Super Admin</span>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 border border-indigo-200 rounded-lg text-xs font-black text-indigo-900 whitespace-nowrap">
+            <ShieldCheck className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+            <span className="hidden sm:inline">Super Admin</span>
+            <span className="sm:hidden">Dev</span>
           </div>
         )}
 
@@ -217,11 +218,12 @@ export const Header: React.FC<HeaderProps> = ({
         {state.currentRole !== 'SELLER' && (
           <button
             onClick={onOpenSearch}
-            className="hidden md:flex items-center gap-2 px-3 py-2 bg-slate-100/70 hover:bg-slate-200/70 text-slate-500 rounded-xl text-xs font-medium transition-all"
+            title="Recherche globale (⌘K)"
+            className="flex items-center gap-1.5 px-2 py-1 bg-slate-100/80 hover:bg-slate-200/70 text-slate-500 rounded-lg text-xs font-medium transition-all whitespace-nowrap shrink-0"
           >
             <Search className="w-3.5 h-3.5" />
-            <span>Recherche globale</span>
-            <kbd className="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px] text-slate-400 font-mono shadow-xs">
+            <span className="hidden xl:inline">Rechercher</span>
+            <kbd className="hidden sm:inline px-1 py-0.5 bg-white border border-slate-200 rounded text-[10px] text-slate-400 font-mono">
               ⌘K
             </kbd>
           </button>
@@ -229,16 +231,16 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Right Controls */}
-      <div className="flex items-center gap-2.5">
-        {/* Supabase Live Sync Status Badge — Visible when offline, pending sync, or for management */}
+      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Supabase Live Sync Status Badge */}
         {(state.currentRole === 'SUPERADMIN' ||
           state.currentRole === 'OWNER' ||
           state.currentRole === 'MANAGER' ||
           state.syncStatus === 'offline' ||
           (state.pendingSyncCount || 0) > 0) && (
           <button
-            onClick={() => syncWithSupabase()}
-            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+            onClick={() => syncWithSupabase(false)}
+            className={`flex items-center gap-1.5 px-2 py-1 rounded-lg text-[11px] font-bold transition-all whitespace-nowrap ${
               state.syncStatus === 'synced' && (state.pendingSyncCount || 0) === 0
                 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100'
                 : state.syncStatus === 'syncing'
@@ -247,12 +249,12 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
             title={
               (state.pendingSyncCount || 0) > 0
-                ? `${state.pendingSyncCount} opération(s) stockée(s) localement en attente de synchronisation`
+                ? `${state.pendingSyncCount} opération(s) en attente`
                 : 'Synchroniser avec la base de données'
             }
           >
             <Database
-              className={`w-3.5 h-3.5 ${
+              className={`w-3.5 h-3.5 shrink-0 ${
                 state.syncStatus === 'syncing'
                   ? 'animate-spin text-blue-600'
                   : (state.pendingSyncCount || 0) > 0 || state.syncStatus === 'offline'
@@ -260,24 +262,24 @@ export const Header: React.FC<HeaderProps> = ({
                   : 'text-emerald-600'
               }`}
             />
-            <span className="hidden sm:inline">
+            <span className="hidden md:inline">
               {state.syncStatus === 'syncing'
                 ? 'Sync...'
                 : (state.pendingSyncCount || 0) > 0
-                ? `${state.pendingSyncCount} en attente`
+                ? `${state.pendingSyncCount} att.`
                 : state.syncStatus === 'offline'
-                ? 'Hors-Ligne'
-                : 'DB En Ligne'}
+                ? 'Hors-ligne'
+                : 'En ligne'}
             </span>
             {(state.pendingSyncCount || 0) > 0 && (
-              <span className="inline-flex sm:hidden px-1.5 py-0.2 bg-amber-500 text-white rounded-full text-[10px]">
+              <span className="inline-flex md:hidden px-1 bg-amber-500 text-white rounded-full text-[9px]">
                 {state.pendingSyncCount}
               </span>
             )}
           </button>
         )}
 
-        {/* Role badge — visible to all but only SUPERADMIN can switch */}
+        {/* Role badge */}
         <div className="relative">
           <button
             onClick={() => {
@@ -288,13 +290,20 @@ export const Header: React.FC<HeaderProps> = ({
                 setShowUserMenu(false);
               }
             }}
-            className={`flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold transition-all shadow-xs ${
+            title={roleLabels[state.currentRole]?.label}
+            className={`flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[11px] font-bold transition-all whitespace-nowrap ${
               roleLabels[state.currentRole]?.color || 'bg-slate-100 text-slate-800'
             } ${state.currentRole !== 'SUPERADMIN' ? 'cursor-default' : ''}`}
           >
             {roleLabels[state.currentRole]?.icon}
-            <span className="hidden sm:inline">{roleLabels[state.currentRole]?.label}</span>
-            {state.currentRole === 'SUPERADMIN' && <ChevronDown className="w-3.5 h-3.5 opacity-60" />}
+            <span className="hidden lg:inline">
+              {state.currentRole === 'OWNER'
+                ? 'PDG'
+                : state.currentRole === 'SUPERADMIN'
+                ? 'Dev'
+                : roleLabels[state.currentRole]?.label}
+            </span>
+            {state.currentRole === 'SUPERADMIN' && <ChevronDown className="w-3 h-3 opacity-60" />}
           </button>
 
           {showRoleMenu && state.currentRole === 'SUPERADMIN' && (
@@ -324,108 +333,103 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </div>
 
-        {/* Notifications */}
-        <div className="relative">
+        {/* Notifications (closes on mouse leave, marks read on click) */}
+        <div
+          className="relative"
+          onMouseLeave={() => setShowNotifMenu(false)}
+        >
           <button
             onClick={() => {
-              setShowNotifMenu(!showNotifMenu);
+              const nextOpen = !showNotifMenu;
+              setShowNotifMenu(nextOpen);
               setShowStoreMenu(false);
               setShowRoleMenu(false);
               setShowUserMenu(false);
+              if (nextOpen && unreadNotifs.length > 0) {
+                markAllNotificationsRead();
+              }
             }}
-            className="relative p-2 text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-all"
+            className="relative p-1.5 text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-all"
             aria-label="Notifications"
           >
             <Bell className="w-4 h-4" />
             {unreadNotifs.length > 0 && (
-              <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[18px] h-[18px] px-1 bg-rose-500 text-white text-[10px] font-bold rounded-full animate-pulse shadow-xs">
+              <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[16px] h-[16px] px-1 bg-rose-500 text-white text-[9px] font-bold rounded-full shadow-xs">
                 {unreadNotifs.length}
               </span>
             )}
           </button>
 
           {showNotifMenu && (
-            <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden z-50">
-              <div className="flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <Bell className="w-4 h-4 text-blue-600" />
-                  <h4 className="text-sm font-bold text-slate-800">Notifications</h4>
-                  <span className="px-2 py-0.5 bg-blue-100 text-blue-700 text-xs font-semibold rounded-full">
-                    {state.notifications.length}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  {unreadNotifs.length > 0 && (
-                    <button
-                      onClick={markAllNotificationsRead}
-                      className="text-xs text-blue-600 hover:text-blue-800 font-medium"
-                    >
-                      Tout marquer lu
-                    </button>
-                  )}
-                  {state.notifications.length > 0 && (
+            <div className="absolute right-0 top-full pt-1.5 z-50">
+              <div className="w-72 sm:w-80 bg-white rounded-xl shadow-2xl border border-slate-200 overflow-hidden">
+                <div className="flex items-center justify-between px-3 py-2 bg-slate-50 border-b border-slate-100">
+                  <div className="flex items-center gap-1.5">
+                    <Bell className="w-3.5 h-3.5 text-blue-600" />
+                    <h4 className="text-xs font-bold text-slate-800">Notifications</h4>
+                    <span className="px-1.5 py-0.5 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-full">
+                      {state.currentRole === 'SELLER'
+                        ? state.notifications.filter((n) => (n.type as string)?.startsWith('SYSTEM_PUSH')).length
+                        : state.notifications.length}
+                    </span>
+                  </div>
+                  {state.notifications.length > 0 && state.currentRole !== 'SELLER' && (
                     <button
                       onClick={() => {
                         if (confirm('Voulez-vous supprimer toutes les notifications ?')) {
                           clearAllNotifications();
                         }
                       }}
-                      className="text-xs text-rose-600 hover:text-rose-800 font-medium flex items-center gap-1 ml-1"
+                      className="text-[11px] text-rose-600 hover:text-rose-800 font-semibold flex items-center gap-1"
                       title="Effacer toutes les notifications"
                     >
                       <Trash2 className="w-3 h-3" />
-                      <span>Tout effacer</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Desktop Push & Sound Banner */}
-              <div className="p-3 bg-slate-50/80 border-b border-slate-100">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                      notifPermission === 'granted' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'
-                    }`}>
-                      <Volume2 className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-bold text-slate-800">
-                        {notifPermission === 'granted' ? 'Alertes Sonores PC : Activées' : 'Alertes Sonores & Notifications PC'}
-                      </p>
-                      <p className="text-[10px] text-slate-400">
-                        {notifPermission === 'granted' ? 'Sonne à chaque vente réalisée' : 'Recevez les alertes en direct sur ce PC'}
-                      </p>
-                    </div>
-                  </div>
-
-                  {notifPermission === 'granted' ? (
-                    <button
-                      type="button"
-                      onClick={handleTestNotification}
-                      className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-lg text-[10px] font-bold transition-all shadow-2xs active:scale-95"
-                    >
-                      🔊 Tester
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleToggleNotification}
-                      className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[10px] font-bold transition-all shadow-xs active:scale-95"
-                    >
-                      Activer
+                      <span>Effacer</span>
                     </button>
                   )}
                 </div>
 
-                {notifFeedback && (
-                  <div className="mt-2 p-1.5 bg-blue-50 border border-blue-200 text-blue-800 rounded-lg text-[10px] font-medium text-center">
-                    {notifFeedback}
-                  </div>
-                )}
-              </div>
+                {/* Desktop Push & Sound Banner */}
+                <div className="px-3 py-2 bg-slate-50/80 border-b border-slate-100">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className={`w-6 h-6 rounded-md flex items-center justify-center shrink-0 ${
+                        notifPermission === 'granted' ? 'bg-emerald-100 text-emerald-700' : 'bg-blue-100 text-blue-700'
+                      }`}>
+                        <Volume2 className="w-3.5 h-3.5" />
+                      </div>
+                      <p className="text-[11px] font-bold text-slate-800 truncate">
+                        {notifPermission === 'granted' ? 'Alertes PC : Activées' : 'Alertes & Sons PC'}
+                      </p>
+                    </div>
 
-              <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                    {notifPermission === 'granted' ? (
+                      <button
+                        type="button"
+                        onClick={handleTestNotification}
+                        className="px-2 py-0.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md text-[10px] font-bold transition-all shrink-0"
+                      >
+                        🔊 Tester
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={handleToggleNotification}
+                        className="px-2 py-0.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-[10px] font-bold transition-all shrink-0"
+                      >
+                        Activer
+                      </button>
+                    )}
+                  </div>
+
+                  {notifFeedback && (
+                    <div className="mt-1.5 p-1 bg-blue-50 border border-blue-200 text-blue-800 rounded text-[10px] font-medium text-center">
+                      {notifFeedback}
+                    </div>
+                  )}
+                </div>
+
+                <div className="max-h-56 overflow-y-auto divide-y divide-slate-100">
                 {(() => {
                   const visibleNotifications =
                     state.currentRole === 'SELLER'
@@ -486,6 +490,7 @@ export const Header: React.FC<HeaderProps> = ({
                     </div>
                   ));
                 })()}
+                </div>
               </div>
             </div>
           )}
@@ -500,17 +505,14 @@ export const Header: React.FC<HeaderProps> = ({
               setShowStoreMenu(false);
               setShowNotifMenu(false);
             }}
-            className="flex items-center gap-2 pl-2 border-l border-slate-200 hover:opacity-80 transition-opacity"
+            className="flex items-center gap-1.5 pl-1.5 border-l border-slate-200 hover:opacity-80 transition-opacity"
           >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white text-xs font-bold shadow-xs">
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center text-white text-[11px] font-bold shadow-xs shrink-0">
               {currentUser.full_name.substring(0, 2).toUpperCase()}
             </div>
-            <div className="hidden lg:block text-left">
-              <p className="text-xs font-bold text-slate-800 leading-tight truncate max-w-[120px]">
-                {currentUser.full_name}
-              </p>
-              <p className="text-[10px] text-slate-400 leading-tight">
-                {currentUser.code}
+            <div className="hidden md:block text-left">
+              <p className="text-[11px] font-bold text-slate-800 leading-tight truncate max-w-[95px]">
+                {currentUser.full_name.split(' ')[0]}
               </p>
             </div>
           </button>

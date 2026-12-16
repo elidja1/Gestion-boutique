@@ -123,6 +123,8 @@ export const defaultState: AppState = {
 type Listener = (state: AppState) => void;
 let globalState: AppState = typeof window !== 'undefined' ? loadState() : defaultState;
 const listeners = new Set<Listener>();
+let isSyncInFlight = false;
+let hasInitializedSync = false;
 
 function loadState(): AppState {
   if (typeof window === 'undefined') return defaultState;
@@ -230,18 +232,27 @@ export function useAppStore() {
     return globalState;
   });
 
-  const syncWithSupabase = useCallback(async () => {
+  const syncWithSupabase = useCallback(async (silent: boolean = true) => {
+    if (isSyncInFlight) {
+      return { success: true, skipped: true };
+    }
+
     // 0. Offline Guard: do not attempt remote sync if device has no network
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      saveState({
-        ...globalState,
-        syncStatus: 'offline',
-        pendingSyncCount: getPendingQueueCount(),
-      });
+      if (globalState.syncStatus !== 'offline') {
+        saveState({
+          ...globalState,
+          syncStatus: 'offline',
+          pendingSyncCount: getPendingQueueCount(),
+        });
+      }
       return { success: false, offline: true };
     }
 
-    saveState({ ...globalState, syncStatus: 'syncing' });
+    isSyncInFlight = true;
+    if (!silent) {
+      saveState({ ...globalState, syncStatus: 'syncing' });
+    }
     try {
       // 1. Drain local offline outbox queue first before taking snapshot
       await flushSyncQueue();
@@ -433,21 +444,27 @@ export function useAppStore() {
         });
         return { success: true };
       } else {
+        if (!silent || globalState.syncStatus !== 'error') {
+          saveState({
+            ...globalState,
+            syncStatus: typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error',
+            pendingSyncCount: getPendingQueueCount(),
+          });
+        }
+        return { success: false };
+      }
+    } catch (e) {
+      console.warn('Supabase sync error:', e);
+      if (!silent || globalState.syncStatus !== 'error') {
         saveState({
           ...globalState,
           syncStatus: typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error',
           pendingSyncCount: getPendingQueueCount(),
         });
-        return { success: false };
       }
-    } catch (e) {
-      console.warn('Supabase sync error:', e);
-      saveState({
-        ...globalState,
-        syncStatus: typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'error',
-        pendingSyncCount: getPendingQueueCount(),
-      });
       return { success: false };
+    } finally {
+      isSyncInFlight = false;
     }
   }, []);
 
@@ -461,28 +478,28 @@ export function useAppStore() {
     };
     listeners.add(listener);
 
-    // Initial silent sync with Supabase in background
-    syncWithSupabase();
+    // Initial silent sync with Supabase in background (only once across all mounted components)
+    if (!hasInitializedSync) {
+      hasInitializedSync = true;
+      syncWithSupabase(true);
+    }
 
-    // Periodic polling for admin/manager/owner: detect new sales from collaborators in near-real-time
-    const POLL_INTERVAL = 30_000; // 30 seconds
+    // Periodic silent polling for admin/manager/owner
+    const POLL_INTERVAL = 45_000; // 45 seconds
     const pollingTimer = setInterval(() => {
-      // Avoid polling if device is currently offline
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         return;
       }
       const role = globalState.currentRole;
       if (role === 'OWNER' || role === 'MANAGER' || role === 'SUPERADMIN') {
-        syncWithSupabase();
+        syncWithSupabase(true);
       }
     }, POLL_INTERVAL);
 
     // Network status listener: automatically trigger outbox drain upon reconnection
     const handleOnline = async () => {
-      console.info('[Store] Réseau rétabli. Vidage de la file d\'attente...');
-      saveState({ ...globalState, syncStatus: 'syncing' });
       await flushSyncQueue();
-      syncWithSupabase();
+      syncWithSupabase(true);
     };
 
     const handleOffline = () => {

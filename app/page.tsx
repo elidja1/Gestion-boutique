@@ -54,6 +54,7 @@ export default function Home() {
   const [mounted, setMounted] = useState(false);
   const [activeTab, setActiveTab] = useState<NavTabType>('dashboard');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [banner, setBanner] = useState<BannerState>({
     isActive: false,
@@ -241,9 +242,11 @@ export default function Home() {
   if (!mounted || !isSessionAuth) {
     return (
       <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center p-4 text-white">
-        <div className="w-14 h-14 rounded-3xl bg-linear-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white font-black text-2xl mb-4 shadow-xl shadow-blue-500/20 animate-pulse">
-          VG
-        </div>
+        <img
+          src="/logo.jpg"
+          alt="Vertu De Gloire Market"
+          className="w-16 h-16 rounded-2xl object-cover bg-white p-1 mb-4 shadow-xl shadow-blue-500/20 animate-pulse"
+        />
         <p className="text-sm font-bold text-slate-300">Vertu De Gloire Market</p>
         <p className="text-xs text-slate-500 mt-1">Chargement de votre session sécurisée...</p>
       </div>
@@ -277,10 +280,16 @@ export default function Home() {
         setActiveTab={setActiveTab}
         isOpenMobile={isMobileMenuOpen}
         onCloseMobile={() => setIsMobileMenuOpen(false)}
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
+      <div
+        className={`flex-1 flex flex-col min-w-0 transition-all duration-200 ${
+          isSidebarCollapsed ? 'lg:pl-16' : 'lg:pl-64'
+        }`}
+      >
         {/* PWA Install Banner */}
         <PWAInstallPrompt />
 

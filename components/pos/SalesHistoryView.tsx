@@ -6,6 +6,7 @@ import { Sale } from '@/lib/types';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { ReceiptModal } from './ReceiptModal';
 import { PdfReportModal } from '@/components/reports/PdfReportModal';
+import { Pagination } from '@/components/ui/Pagination';
 import {
   Receipt,
   Search,
@@ -33,6 +34,8 @@ export const SalesHistoryView: React.FC = () => {
   const [selectedSale, setSelectedSale] = useState<Sale | null>(null);
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   // Filter sales based on Store, Date and Query
   const filteredSales = useMemo(() => {
@@ -108,6 +111,11 @@ export const SalesHistoryView: React.FC = () => {
   const averageBasket = useMemo(() => {
     return filteredSales.length > 0 ? Math.round(totalRevenue / filteredSales.length) : 0;
   }, [filteredSales, totalRevenue]);
+
+  const paginatedSales = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredSales.slice(start, start + pageSize);
+  }, [filteredSales, currentPage, pageSize]);
 
   const handleOpenReceipt = (sale: Sale) => {
     setSelectedSale(sale);
@@ -374,7 +382,7 @@ export const SalesHistoryView: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filteredSales.map((sale) => (
+                paginatedSales.map((sale) => (
                   <tr key={sale.id} className="hover:bg-slate-50/70 transition-colors">
                     <td className="px-5 py-3.5">
                       <p className="font-bold text-slate-950 font-mono">{sale.invoice_number}</p>
@@ -419,6 +427,13 @@ export const SalesHistoryView: React.FC = () => {
             </tbody>
           </table>
         </div>
+        <Pagination
+          currentPage={currentPage}
+          totalItems={filteredSales.length}
+          pageSize={pageSize}
+          onPageChange={setCurrentPage}
+          onPageSizeChange={setPageSize}
+        />
       </div>
 
       {/* Receipt Modal */}

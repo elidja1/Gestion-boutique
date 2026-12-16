@@ -5,6 +5,7 @@ import { useAppStore } from '@/lib/store';
 import { Product } from '@/lib/types';
 import { StockAdjustmentModal } from './StockAdjustmentModal';
 import { PdfReportModal } from '@/components/reports/PdfReportModal';
+import { Pagination } from '@/components/ui/Pagination';
 import {
   Layers,
   Search,
@@ -30,6 +31,9 @@ export const StockMatrix: React.FC<StockMatrixProps> = ({ onNavigateTab }) => {
   const [isAdjustmentModalOpen, setIsAdjustmentModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
+  const [matrixPage, setMatrixPage] = useState(1);
+  const [movementsPage, setMovementsPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
 
   // Inventory count physical check state
   const [inventoryCounts, setInventoryCounts] = useState<Record<string, number>>({});
@@ -39,6 +43,15 @@ export const StockMatrix: React.FC<StockMatrixProps> = ({ onNavigateTab }) => {
     (p) =>
       p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       p.sku.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const paginatedMatrixProducts = filteredProducts.slice(
+    (matrixPage - 1) * pageSize,
+    matrixPage * pageSize
+  );
+  const paginatedMovements = state.movements.slice(
+    (movementsPage - 1) * pageSize,
+    movementsPage * pageSize
   );
 
   const handleOpenAdjustment = (prod?: Product) => {
@@ -150,7 +163,7 @@ export const StockMatrix: React.FC<StockMatrixProps> = ({ onNavigateTab }) => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {filteredProducts.map((prod) => {
+                  {paginatedMatrixProducts.map((prod) => {
                     const total = prod.total_stock || 0;
                     const isRupture = total === 0;
                     const isLow = total <= prod.min_stock_alert && !isRupture;
@@ -225,6 +238,13 @@ export const StockMatrix: React.FC<StockMatrixProps> = ({ onNavigateTab }) => {
                 </tbody>
               </table>
             </div>
+            <Pagination
+              currentPage={matrixPage}
+              totalItems={filteredProducts.length}
+              pageSize={pageSize}
+              onPageChange={setMatrixPage}
+              onPageSizeChange={setPageSize}
+            />
           </div>
         </div>
       )}
@@ -251,7 +271,7 @@ export const StockMatrix: React.FC<StockMatrixProps> = ({ onNavigateTab }) => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {state.movements.map((m) => (
+                {paginatedMovements.map((m) => (
                   <tr key={m.id} className="hover:bg-slate-50/70">
                     <td className="px-5 py-3 text-slate-500">{formatDate(m.created_at)}</td>
                     <td className="px-4 py-3 font-semibold text-slate-900">{m.store_name}</td>
@@ -277,6 +297,13 @@ export const StockMatrix: React.FC<StockMatrixProps> = ({ onNavigateTab }) => {
               </tbody>
             </table>
           </div>
+          <Pagination
+            currentPage={movementsPage}
+            totalItems={state.movements.length}
+            pageSize={pageSize}
+            onPageChange={setMovementsPage}
+            onPageSizeChange={setPageSize}
+          />
         </div>
       )}
 
@@ -350,6 +377,13 @@ export const StockMatrix: React.FC<StockMatrixProps> = ({ onNavigateTab }) => {
               </tbody>
             </table>
           </div>
+          <Pagination
+            currentPage={movementsPage}
+            totalItems={state.movements.length}
+            pageSize={pageSize}
+            onPageChange={setMovementsPage}
+            onPageSizeChange={setPageSize}
+          />
         </div>
       )}
 
