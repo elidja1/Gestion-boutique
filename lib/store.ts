@@ -369,10 +369,10 @@ export function useAppStore() {
           } catch {}
         }
 
-        // === Admin: detect new remote notifications from collaborator sales and fire local push ===
+        // === Detect new remote notifications and fire local web push ===
         const currentRole = globalState.currentRole;
         const isAdminOrOwner = currentRole === 'OWNER' || currentRole === 'MANAGER' || currentRole === 'SUPERADMIN';
-        if (isAdminOrOwner && typeof window !== 'undefined') {
+        if (typeof window !== 'undefined') {
           const knownIds = new Set(globalState.notifications.map((n) => n.id));
           const newRemoteNotifs = remoteNotifs.filter(
             (n) =>
@@ -381,15 +381,32 @@ export function useAppStore() {
               (n.type as string) !== 'SYSTEM_BANNER'
           );
           newRemoteNotifs.forEach((n) => {
-            const isSaleNotif = n.title?.includes('Vente') || n.title?.includes('💰');
-            const isLowStockNotif = (n.type as string) === 'LOW_STOCK' || n.title?.includes('Stock bas');
-            if (isSaleNotif || isLowStockNotif) {
+            const notifType = (n.type as string) || '';
+            const isSystemPush = notifType.startsWith('SYSTEM_PUSH');
+            const matchesPushTarget =
+              notifType === 'SYSTEM_PUSH' || notifType === `SYSTEM_PUSH:${currentRole}`;
+
+            if (isSystemPush && matchesPushTarget) {
               triggerDesktopPushAndSound({
                 title: n.title,
                 body: n.message,
                 url: '/',
-                soundType: isSaleNotif ? 'cash' : 'error',
+                soundType: 'chime',
               }).catch(() => {});
+              return;
+            }
+
+            if (isAdminOrOwner) {
+              const isSaleNotif = n.title?.includes('Vente') || n.title?.includes('💰');
+              const isLowStockNotif = notifType === 'LOW_STOCK' || n.title?.includes('Stock bas');
+              if (isSaleNotif || isLowStockNotif) {
+                triggerDesktopPushAndSound({
+                  title: n.title,
+                  body: n.message,
+                  url: '/',
+                  soundType: isSaleNotif ? 'cash' : 'error',
+                }).catch(() => {});
+              }
             }
           });
         }

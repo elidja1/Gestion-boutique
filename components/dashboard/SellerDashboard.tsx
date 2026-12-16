@@ -2,18 +2,14 @@
 
 import React from 'react';
 import { useAppStore } from '@/lib/store';
-import { formatCurrency } from '@/lib/utils';
-import { ShoppingCart, Receipt, Award, Plus, ArrowRight, UserCheck } from 'lucide-react';
+import { ShoppingCart, ShieldCheck } from 'lucide-react';
 
 interface SellerDashboardProps {
   onNavigateTab: (tab: any) => void;
 }
 
 export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigateTab }) => {
-  const { state, currentUser } = useAppStore();
-
-  const mySales = state.sales.filter((s) => s.seller_id === currentUser.id);
-  const myTotalToday = mySales.reduce((acc, s) => acc + s.total_amount, 0);
+  const { currentUser } = useAppStore();
 
   return (
     <div className="p-4 sm:p-6 space-y-6 max-w-4xl mx-auto">
@@ -40,63 +36,18 @@ export const SellerDashboard: React.FC<SellerDashboardProps> = ({ onNavigateTab 
         </button>
       </div>
 
-      {/* Seller Today Metrics */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs">
-          <span className="text-xs font-bold text-slate-400 uppercase">💰 Mon CA Aujourd'hui</span>
-          <p className="text-2xl font-black text-slate-950 mt-1">{formatCurrency(myTotalToday)}</p>
-          <span className="text-[11px] text-emerald-600 font-semibold">Encaissé à votre caisse</span>
+      {/* Restricted Access Notice */}
+      <div className="bg-white rounded-3xl border border-slate-200 p-6 shadow-xs flex items-start gap-3">
+        <div className="w-10 h-10 rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+          <ShieldCheck className="w-5 h-5" />
         </div>
-
-        <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs">
-          <span className="text-xs font-bold text-slate-400 uppercase">🛒 Mes Ventes Effectuées</span>
-          <p className="text-2xl font-black text-slate-950 mt-1">{mySales.length}</p>
-          <span className="text-[11px] text-slate-400">Transactions validées</span>
+        <div>
+          <h3 className="text-sm font-black text-slate-900">Accès Caisse Uniquement</h3>
+          <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+            Votre profil vendeur vous donne accès à la caisse pour enregistrer les ventes et imprimer les tickets clients.
+            La consultation des stocks restants et des totaux de ventes journaliers est réservée à la direction.
+          </p>
         </div>
-
-        <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-xs col-span-2 sm:col-span-1">
-          <span className="text-xs font-bold text-slate-400 uppercase">🎯 Objectif du Mois</span>
-          <p className="text-2xl font-black text-blue-600 mt-1">72.5%</p>
-          <span className="text-[11px] text-slate-400">Sur {formatCurrency(currentUser.monthly_sales_target)}</span>
-        </div>
-      </div>
-
-      {/* Recent Sales by this seller */}
-      <div className="bg-white rounded-3xl border border-slate-200 p-5 shadow-xs">
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
-          <h3 className="text-sm font-black text-slate-900">Mes Derniers Reçus de Vente</h3>
-          <button onClick={() => onNavigateTab('sales')} className="text-xs text-blue-600 font-bold">
-            Consulter historique
-          </button>
-        </div>
-
-        {mySales.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-400">
-            Vous n'avez pas encore enregistré de vente aujourd'hui.
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {mySales.slice(0, 5).map((sale) => (
-              <div key={sale.id} className="flex items-center justify-between p-3 bg-slate-50 hover:bg-slate-100 rounded-2xl transition-colors">
-                <div className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
-                    <Receipt className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-slate-900">{sale.invoice_number}</p>
-                    <p className="text-[10px] text-slate-400">
-                      {sale.items.length} articles • Client: {sale.customer_name || 'Comptoir'}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="text-xs font-black text-emerald-700">{formatCurrency(sale.total_amount)}</p>
-                  <span className="text-[10px] font-semibold text-slate-500">{sale.payment_method}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );

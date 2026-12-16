@@ -426,12 +426,23 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
 
               <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
-                {state.notifications.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-slate-400">
-                    Aucune notification pour le moment.
-                  </div>
-                ) : (
-                  state.notifications.map((notif) => (
+                {(() => {
+                  const visibleNotifications =
+                    state.currentRole === 'SELLER'
+                      ? state.notifications.filter((n) =>
+                          (n.type as string)?.startsWith('SYSTEM_PUSH')
+                        )
+                      : state.notifications;
+
+                  if (visibleNotifications.length === 0) {
+                    return (
+                      <div className="p-6 text-center text-xs text-slate-400">
+                        Aucune notification pour le moment.
+                      </div>
+                    );
+                  }
+
+                  return visibleNotifications.map((notif) => (
                     <div
                       key={notif.id}
                       className={`p-3.5 hover:bg-slate-50 transition-colors flex items-start justify-between gap-2 group ${
@@ -454,9 +465,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <div className="flex-1">
                           <p className="text-xs font-semibold text-slate-800">{notif.title}</p>
                           <p className="text-xs text-slate-500 mt-0.5 leading-relaxed">
-                            {state.currentRole === 'SELLER'
-                              ? notif.message.replace(/\[Reste:.*?\]/g, '').replace(/•\s*•/g, '•').trim()
-                              : notif.message}
+                            {notif.message}
                           </p>
                           <p className="text-[10px] text-slate-400 mt-1">{formatDate(notif.created_at)}</p>
                         </div>
@@ -475,8 +484,8 @@ export const Header: React.FC<HeaderProps> = ({
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                  ))
-                )}
+                  ));
+                })()}
               </div>
             </div>
           )}

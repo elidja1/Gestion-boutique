@@ -190,6 +190,7 @@ export const SuperAdminDashboard: React.FC = () => {
   // --- Push Notifications ---
   const [pushTitle, setPushTitle] = useState('📢 Message de la Direction VGM');
   const [pushBody, setPushBody] = useState('Nouvelle instruction importante de la Direction. Merci de consulter votre responsable.');
+  const [pushAudience, setPushAudience] = useState<'ALL' | 'OWNER' | 'MANAGER' | 'SELLER'>('ALL');
   const [isSendingPush, setIsSendingPush] = useState(false);
   const [isRegisteringPush, setIsRegisteringPush] = useState(false);
   const [pushFeedback, setPushFeedback] = useState<string | null>(null);
@@ -252,9 +253,36 @@ export const SuperAdminDashboard: React.FC = () => {
 
   const handleSendPush = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!pushTitle.trim() || !pushBody.trim()) {
+      setPushFeedback('Veuillez renseigner un titre et un message.');
+      return;
+    }
     setIsSendingPush(true);
-    const res = await sendTestPushNotification(pushTitle, pushBody);
-    setPushFeedback(res.message);
+    try {
+      const pushType = pushAudience === 'ALL' ? 'SYSTEM_PUSH' : `SYSTEM_PUSH:${pushAudience}`;
+      const notifId =
+        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? crypto.randomUUID()
+          : '00000000-0000-4000-8000-' + String(Date.now()).padStart(12, '0').slice(-12);
+
+      await syncNotificationToSupabase({
+        id: notifId,
+        title: pushTitle.trim(),
+        message: pushBody.trim(),
+        type: pushType as any,
+        is_read: false,
+        created_at: new Date().toISOString(),
+      });
+
+      await sendTestPushNotification(pushTitle.trim(), pushBody.trim());
+      const targetLabel =
+        pushAudience === 'ALL'
+          ? 'tous les utilisateurs'
+          : `les profils ${pushAudience}`;
+      setPushFeedback(`✅ Notification Web Push diffusée à ${targetLabel} avec succès !`);
+    } catch (err: any) {
+      setPushFeedback(err?.message || 'Erreur lors de la diffusion de la notification.');
+    }
     setIsSendingPush(false);
     setTimeout(() => setPushFeedback(null), 5000);
   };
@@ -721,7 +749,20 @@ export const SuperAdminDashboard: React.FC = () => {
         </div>
 
         <form onSubmit={handleSendPush} className="p-6 space-y-4 text-sm">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1.5">Public Cible</label>
+              <select
+                value={pushAudience}
+                onChange={(e) => setPushAudience(e.target.value as 'ALL' | 'OWNER' | 'MANAGER' | 'SELLER')}
+                className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+              >
+                <option value="ALL">🌍 Tous les utilisateurs</option>
+                <option value="OWNER">👑 Propriétaires (OWNER)</option>
+                <option value="MANAGER">🏪 Gérants (MANAGER)</option>
+                <option value="SELLER">🛒 Vendeurs / Caissiers (SELLER)</option>
+              </select>
+            </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5">Titre Notification</label>
               <input

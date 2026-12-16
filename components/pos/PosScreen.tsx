@@ -167,7 +167,11 @@ export const PosScreen: React.FC = () => {
     const storeStock = product.stock_by_store?.[effectiveStoreId] ?? product.total_stock ?? 100;
     if (storeStock <= 0) {
       playBeepSound('error');
-      setBarcodeFeedback(`Rupture de stock pour ${product.name}`);
+      setBarcodeFeedback(
+        isSeller
+          ? `${product.name} est actuellement indisponible`
+          : `Rupture de stock pour ${product.name}`
+      );
       setTimeout(() => setBarcodeFeedback(null), 2500);
       return;
     }
@@ -487,17 +491,19 @@ export const PosScreen: React.FC = () => {
                       <span>{product.unit}</span>
                     </span>
 
-                    <span
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
-                        storeStock > 5
-                          ? 'bg-emerald-50 text-emerald-700'
-                          : storeStock > 0
-                          ? 'bg-amber-50 text-amber-700'
-                          : 'bg-rose-50 text-rose-700'
-                      }`}
-                    >
-                      {storeStock <= 0 ? 'Épuisé' : `${storeStock} ${product.unit}`}
-                    </span>
+                    {!isSeller && (
+                      <span
+                        className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                          storeStock > 5
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : storeStock > 0
+                            ? 'bg-amber-50 text-amber-700'
+                            : 'bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {storeStock <= 0 ? 'Épuisé' : `${storeStock} ${product.unit}`}
+                      </span>
+                    )}
                   </div>
 
                   {/* Product Title */}

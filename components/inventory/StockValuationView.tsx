@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { useAppStore } from '@/lib/store';
 import { formatCurrency, formatNumber } from '@/lib/utils';
+import { PdfReportModal } from '@/components/reports/PdfReportModal';
 import {
   Store as StoreIcon,
   TrendingUp,
@@ -14,6 +15,7 @@ import {
   CheckCircle2,
   ArrowUpDown,
   Tag,
+  FileText,
 } from 'lucide-react';
 
 type SortField = 'sellingValue' | 'potentialProfit' | 'qty' | 'name';
@@ -45,6 +47,7 @@ export const StockValuationView: React.FC = () => {
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [onlyInStock, setOnlyInStock] = useState(true);
   const [sortBy, setSortBy] = useState<SortField>('sellingValue');
+  const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
 
   // Compute valuation summary for every store
   const storeSummaries = useMemo(() => {
@@ -236,21 +239,32 @@ export const StockValuationView: React.FC = () => {
           </p>
         </div>
 
-        {/* Store Selector */}
-        <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-2 shadow-xs">
-          <StoreIcon className="w-4 h-4 text-blue-600 shrink-0" />
-          <select
-            value={selectedStoreId}
-            onChange={(e) => setSelectedStoreId(e.target.value)}
-            className="text-xs font-bold text-slate-900 bg-transparent outline-none cursor-pointer pr-2"
+        {/* Store Selector & PDF Button */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-2 bg-white border border-slate-200 rounded-2xl px-3 py-2 shadow-xs">
+            <StoreIcon className="w-4 h-4 text-blue-600 shrink-0" />
+            <select
+              value={selectedStoreId}
+              onChange={(e) => setSelectedStoreId(e.target.value)}
+              className="text-xs font-bold text-slate-900 bg-transparent outline-none cursor-pointer pr-2"
+            >
+              <option value="ALL">Toutes les Boutiques ({state.stores.length})</option>
+              {state.stores.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.code})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsPdfModalOpen(true)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl text-xs font-bold transition-all shadow-md active:scale-95"
           >
-            <option value="ALL">Toutes les Boutiques ({state.stores.length})</option>
-            {state.stores.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} ({s.code})
-              </option>
-            ))}
-          </select>
+            <FileText className="w-4 h-4 text-blue-400" />
+            <span>Rapport Stock PDF</span>
+          </button>
         </div>
       </div>
 
@@ -559,6 +573,13 @@ export const StockValuationView: React.FC = () => {
           </table>
         </div>
       </div>
+
+      <PdfReportModal
+        isOpen={isPdfModalOpen}
+        onClose={() => setIsPdfModalOpen(false)}
+        defaultReportType="stock"
+        defaultStoreId={selectedStoreId}
+      />
     </div>
   );
 };

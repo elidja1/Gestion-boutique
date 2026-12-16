@@ -47,7 +47,9 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
       )
     : [];
 
-  const matchingSales = cleanQuery
+  const isSeller = state.currentRole === 'SELLER';
+
+  const matchingSales = !isSeller && cleanQuery
     ? state.sales.filter(
         (s) =>
           s.invoice_number.toLowerCase().includes(cleanQuery) ||
@@ -127,7 +129,8 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                       <div>
                         <p className="text-xs font-bold text-slate-800">{p.name}</p>
                         <p className="text-[10px] text-slate-400">
-                          SKU: {p.sku} • Code: {p.barcode} • Total Stock: {p.total_stock}
+                          SKU: {p.sku} • Code: {p.barcode}
+                          {!isSeller && ` • Total Stock: ${p.total_stock}`}
                         </p>
                       </div>
                       <div className="text-right">
@@ -190,9 +193,11 @@ export const QuickSearchModal: React.FC<QuickSearchModalProps> = ({
                         <p className="text-xs font-bold text-slate-800">{st.name}</p>
                         <p className="text-[10px] text-slate-400">Code: {st.code} • 📍 {st.address}</p>
                       </div>
-                      <span className="text-xs font-medium text-slate-500">
-                        {st.today_sales_count} ventes auj.
-                      </span>
+                      {!isSeller && (
+                        <span className="text-xs font-medium text-slate-500">
+                          {st.today_sales_count} ventes auj.
+                        </span>
+                      )}
                     </div>
                   ))}
                 </div>

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useAppStore } from '@/lib/store';
 import { Product } from '@/lib/types';
 import { StockAdjustmentModal } from './StockAdjustmentModal';
+import { PdfReportModal } from '@/components/reports/PdfReportModal';
 import {
   Layers,
   Search,
@@ -13,6 +14,7 @@ import {
   History,
   CheckCircle,
   FileSpreadsheet,
+  FileText,
 } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 
@@ -27,6 +29,7 @@ export const StockMatrix: React.FC<StockMatrixProps> = ({ onNavigateTab }) => {
   const [activeSubTab, setActiveSubTab] = useState<'matrix' | 'movements' | 'inventory'>('matrix');
   const [isAdjustmentModalOpen, setIsAdjustmentModalOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isPdfModalOpen, setIsPdfModalOpen] = useState(false);
 
   // Inventory count physical check state
   const [inventoryCounts, setInventoryCounts] = useState<Record<string, number>>({});
@@ -64,6 +67,14 @@ export const StockMatrix: React.FC<StockMatrixProps> = ({ onNavigateTab }) => {
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsPdfModalOpen(true)}
+            className="flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl text-xs font-bold transition-all shadow-md active:scale-95"
+          >
+            <FileText className="w-4 h-4 text-blue-400" />
+            <span>Rapport Stock PDF</span>
+          </button>
           <button
             onClick={() => handleOpenAdjustment()}
             className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl text-xs font-bold transition-all shadow-md shadow-blue-600/20 active:scale-95"
@@ -347,6 +358,12 @@ export const StockMatrix: React.FC<StockMatrixProps> = ({ onNavigateTab }) => {
         isOpen={isAdjustmentModalOpen}
         onClose={() => setIsAdjustmentModalOpen(false)}
         product={selectedProduct}
+      />
+
+      <PdfReportModal
+        isOpen={isPdfModalOpen}
+        onClose={() => setIsPdfModalOpen(false)}
+        defaultReportType="stock"
       />
     </div>
   );

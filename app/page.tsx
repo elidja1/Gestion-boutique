@@ -344,7 +344,7 @@ export default function Home() {
               <ShieldAlert className="w-4 h-4" />
               <span>Console Dev</span>
             </button>
-          ) : (
+          ) : state.currentRole !== 'SELLER' ? (
             <button
               onClick={() => setActiveTab('dashboard')}
               className={`flex flex-col items-center gap-1 p-1 rounded-xl transition-colors ${
@@ -354,7 +354,7 @@ export default function Home() {
               <LayoutDashboard className="w-4 h-4" />
               <span>Accueil</span>
             </button>
-          )}
+          ) : null}
 
           <button
             onClick={() => setActiveTab('pos')}
@@ -366,25 +366,29 @@ export default function Home() {
             <span>POS</span>
           </button>
 
-          <button
-            onClick={() => setActiveTab('stock')}
-            className={`flex flex-col items-center gap-1 p-1 rounded-xl transition-colors ${
-              activeTab === 'stock' ? 'text-blue-600' : 'hover:text-slate-900'
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>Stock</span>
-          </button>
+          {state.currentRole !== 'SELLER' && (
+            <>
+              <button
+                onClick={() => setActiveTab('stock')}
+                className={`flex flex-col items-center gap-1 p-1 rounded-xl transition-colors ${
+                  activeTab === 'stock' ? 'text-blue-600' : 'hover:text-slate-900'
+                }`}
+              >
+                <Layers className="w-4 h-4" />
+                <span>Stock</span>
+              </button>
 
-          <button
-            onClick={() => setActiveTab('sales')}
-            className={`flex flex-col items-center gap-1 p-1 rounded-xl transition-colors ${
-              activeTab === 'sales' ? 'text-blue-600' : 'hover:text-slate-900'
-            }`}
-          >
-            <Receipt className="w-4 h-4" />
-            <span>Ventes</span>
-          </button>
+              <button
+                onClick={() => setActiveTab('sales')}
+                className={`flex flex-col items-center gap-1 p-1 rounded-xl transition-colors ${
+                  activeTab === 'sales' ? 'text-blue-600' : 'hover:text-slate-900'
+                }`}
+              >
+                <Receipt className="w-4 h-4" />
+                <span>Ventes</span>
+              </button>
+            </>
+          )}
 
           <button
             onClick={() => setIsMobileMenuOpen(true)}
